@@ -3,52 +3,73 @@
 
 #include <QTabBar>
 #include <QStyleOptionTab>
-#include <QPainter>
 #include <QStylePainter>
+#include <QPaintEvent>
+#include <QWidget>
+#include <QLayout>
 
-// A QTabBar where tab index 0 is rendered with zero size.
-// This lets us use tab 0 as a hidden "placeholder" tab so QTabWidget
-// always has a valid current tab without displaying real content.
 class HiddenFirstTabBar : public QTabBar
 {
     Q_OBJECT
 public:
-    explicit HiddenFirstTabBar(QWidget *parent = nullptr) : QTabBar(parent) {}
+    explicit HiddenFirstTabBar(QWidget *parent = nullptr) : QTabBar(parent)
+    {
+        setExpanding(false);
+        setUsesScrollButtons(false);
+
+        // Ignore the tab bar's own minimum width so it doesn't force the window to grow.
+        setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
+        setMinimumWidth(0);
+    }
 
 protected:
     QSize tabSizeHint(int index) const override
     {
         if (index == 0)
             return QSize(0, 0);
-        return QTabBar::tabSizeHint(index);
+
+        const int realCount = qMax(1, count() - 1);
+        const int baseH     = QTabBar::tabSizeHint(index).height();
+
+        int available = 0;
+        if (parentWidget()) {
+            available = parentWidget()->width();
+            if (parentWidget()->layout()) {
+                QMargins m = parentWidget()->layout()->contentsMargins();
+                available -= (m.left() + m.right());
+            }
+        }
+
+        if (available <= 0) available = width();
+        if (available <= 0) return QTabBar::tabSizeHint(index);
+
+        const int base = available / realCount;
+        const int rem  = available - base * realCount;
+
+        const int realIndex = index - 1;
+        const int extra = (realIndex >= realCount - rem) ? 1 : 0;
+
+        return QSize(qMax(0, base + extra), baseH);
     }
 
     QSize minimumTabSizeHint(int index) const override
     {
-        if (index == 0)
-            return QSize(0, 0);
-        return QTabBar::minimumTabSizeHint(index);
+        return tabSizeHint(index);
     }
 
-    // The stylesheet sets min-width and padding on QTabBar::tab, which the
-    // style applies to every tab. To hide index 0 completely we skip painting
-    // it altogether instead of letting the style draw a 100px sliver.
-    void paintEvent(QPaintEvent *event) override
+    void paintEvent(QPaintEvent *) override
     {
-        if (count() > 0) {
-            QStylePainter painter(this);
-            for (int i = 0; i < count(); ++i) {
-                if (i == 0)
-                    continue;              // skip the placeholder entirely
-                QStyleOptionTab opt;
-                initStyleOption(&opt, i);
-                painter.drawControl(QStyle::CE_TabBarTab, opt);
-            }
+        if (count() <= 0) {
+            QTabBar::paintEvent(nullptr);
             return;
         }
-        QTabBar::paintEvent(event);
+        QStylePainter painter(this);
+        for (int i = 1; i < count(); ++i) {
+            QStyleOptionTab opt;
+            initStyleOption(&opt, i);
+            painter.drawControl(QStyle::CE_TabBarTab, opt);
+        }
     }
 };
-
 
 #endif // HIDDENFIRSTTABBAR_H

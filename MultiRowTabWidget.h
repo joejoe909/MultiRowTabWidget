@@ -15,12 +15,15 @@ public:
     explicit MultiRowTabWidget(uint rows, QWidget *parent = nullptr);
 
     int addTab(QWidget *widget, const QString &title, uint row);
-
     RowTab *rowTab(uint row) const;
     uint rows() const { return m_maxRows; }
 
 public slots:
     void onTabBarClicked(uint active_row, bool is_active = true);
+
+protected:
+    void resizeEvent(QResizeEvent *event) override;
+    void showEvent(QShowEvent *event) override;
 
 private:
     void createRows();

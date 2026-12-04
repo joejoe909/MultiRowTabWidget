@@ -5,7 +5,7 @@
 #include <QTextStream>
 #include <QDebug>
 #include <QCoreApplication>
-#include <QDir>
+
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -16,17 +16,30 @@ MainWindow::MainWindow(QWidget *parent)
     loadStyleSheet(":/styles/test_stylesheet.qss");
 
     multiTab = new MultiRowTabWidget(3, this);
-
     setCentralWidget(multiTab);
 
-    for (uint r = 0; r < 3; ++r) {
-        for (uint c = 0; c < 4; ++c) {
-            QLabel *label = new QLabel(QString("Content for Row %1, Tab %2").arg(r).arg(c));
-            label->setAlignment(Qt::AlignCenter);
-            multiTab->addTab(label, QString("R%1-Tab%2").arg(r).arg(c), r);
-        }
+    // Row 0: 12 small tabs
+    for (int i = 0; i < 12; ++i) {
+        QLabel *label = new QLabel(QString("Small %1").arg(i + 1));
+        label->setAlignment(Qt::AlignCenter);
+        multiTab->addTab(label, QString("S%1").arg(i + 1), 0);
     }
 
+    // Row 1: 8 medium tabs
+    for (int i = 0; i < 8; ++i) {
+        QLabel *label = new QLabel(QString("Medium %1").arg(i + 1));
+        label->setAlignment(Qt::AlignCenter);
+        multiTab->addTab(label, QString("M%1").arg(i + 1), 1);
+    }
+
+    // Row 2: 4 large tabs
+    for (int i = 0; i < 4; ++i) {
+        QLabel *label = new QLabel(QString("Large %1").arg(i + 1));
+        label->setAlignment(Qt::AlignCenter);
+        multiTab->addTab(label, QString("L%1").arg(i + 1), 2);
+    }
+
+    resize(1000, 600);
 
 }
 

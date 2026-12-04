@@ -4,6 +4,7 @@
 #include <QTabBar>
 #include <QMouseEvent>
 #include <QShowEvent>
+#include <QLayout>
 
 RowTab::RowTab(uint rowNumber, QWidget *parent)
     : QTabWidget(parent)
@@ -16,8 +17,6 @@ RowTab::RowTab(uint rowNumber, QWidget *parent)
     tabBar()->setDrawBase(true);
     tabBar()->installEventFilter(this);
 
-    // Install the hidden placeholder tab up front so the tab bar has a real,
-    // non-empty size hint even before any user tabs are added.
     ensurePlaceholder();
 
     connect(this, &QTabWidget::currentChanged,      this, &RowTab::onCurrentChanged);
@@ -39,7 +38,7 @@ void RowTab::ensurePlaceholder()
 
 int RowTab::addRealTab(QWidget *widget, const QString &title)
 {
-    ensurePlaceholder();   // no-op after ctor, kept for safety
+    ensurePlaceholder();
     return QTabWidget::addTab(widget, title);
 }
 
@@ -54,12 +53,10 @@ void RowTab::activatePlaceholder()
         QTabWidget::setCurrentIndex(0);
 }
 
-// Returns a reliable tab-bar height even when called very early, before the
-// tab bar has been laid out. The fallback matches the default Qt style height.
 int RowTab::tabBarMinHeight() const
 {
     const int h = tabBar()->sizeHint().height();
-    return (h > 0) ? h : 26;   // 26px is a safe default for most styles
+    return (h > 0) ? h : 26;
 }
 
 void RowTab::applyActiveGeometry(bool active)
@@ -67,14 +64,20 @@ void RowTab::applyActiveGeometry(bool active)
     if (active) {
         setMinimumHeight(0);
         setMaximumHeight(QWIDGETSIZE_MAX);
-        setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+        setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Expanding);
     } else {
         const int h = tabBarMinHeight();
         setMinimumHeight(h);
         setMaximumHeight(h);
-        setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+        setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
     }
     updateGeometry();
+}
+
+QSize RowTab::minimumSizeHint() const
+{
+    int h = tabBarMinHeight();
+    return QSize(0, h);
 }
 
 void RowTab::setActive(bool active)
@@ -86,8 +89,15 @@ void RowTab::setActive(bool active)
     applyActiveGeometry(active);
 }
 
-// Once the widget is actually shown, the tab bar has a real size hint.
-// Re-apply the current state so inactive rows get the exact correct height.
+void RowTab::relayoutTabBar()
+{
+    if (tabBar() && tabBar()->layout()) {
+        tabBar()->layout()->invalidate();
+    }
+    tabBar()->updateGeometry();
+    tabBar()->update();
+}
+
 void RowTab::showEvent(QShowEvent *event)
 {
     QTabWidget::showEvent(event);

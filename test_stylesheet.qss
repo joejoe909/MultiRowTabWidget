@@ -2,7 +2,6 @@
    Multi-Row Tab Widget — Dark Theme
    ========================================================= */
 
-/* ---------- Global ---------- */
 QWidget {
     background-color: #2b2b2b;
     color: #e6e6e6;
@@ -23,7 +22,8 @@ RowTab::pane {
     background-color: #313131;
     border: 1px solid #1e1e1e;
     border-top: none;
-    top: -1px;              /* tuck the pane under the tab bar */
+    margin: 0px;
+    padding: 0px;
 }
 
 RowTab QTabBar {
@@ -39,9 +39,10 @@ RowTab QTabBar::tab {
     border-bottom: none;
     border-top-left-radius: 5px;
     border-top-right-radius: 5px;
-    min-width: 100px;
-    padding: 4px 10px;
-    margin-right: 2px;
+    min-width: 0px;
+    max-width: none;
+    padding: 4px 6px;
+    margin-right: 1px;
 }
 
 RowTab QTabBar::tab:hover:!selected {
@@ -59,7 +60,7 @@ RowTab QTabBar::tab:selected {
 }
 
 RowTab QTabBar::tab:!selected {
-    margin-top: 3px;        /* subtle "raised" look for active tab */
+    margin-top: 3px;
 }
 
 /* ---------- Hidden placeholder tab (index 0) ---------- */
@@ -73,10 +74,10 @@ RowTab QTabBar::tab:first {
     background: transparent;
 }
 
-/* ---------- Tab close button (if enabled) ---------- */
-RowTab QTabBar::close-button {
-    image: url(:/icons/close_dark.png);   /* optional */
-    subcontrol-position: right;
+/* Explicitly wipe the selected state for the placeholder */
+RowTab QTabBar::tab:first:selected {
+    background: transparent;
+    border: 0px;
 }
 
 /* ---------- Content area ---------- */
@@ -122,20 +123,4 @@ QScrollBar::add-line:horizontal,
 QScrollBar::sub-line:horizontal {
     width: 0;
     background: none;
-}
-
-/* ---------- Menus / tooltips (nice-to-have) ---------- */
-QMenu {
-    background-color: #2b2b2b;
-    border: 1px solid #1e1e1e;
-    color: #e6e6e6;
-}
-QMenu::item:selected {
-    background-color: #4a6b8a;
-}
-QToolTip {
-    background-color: #1e1e1e;
-    color: #e6e6e6;
-    border: 1px solid #4a6b8a;
-    padding: 3px;
 }

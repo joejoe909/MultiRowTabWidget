@@ -2,6 +2,8 @@
 #include "RowTab.h"
 
 #include <QVBoxLayout>
+#include <QResizeEvent>
+#include <QShowEvent>
 
 MultiRowTabWidget::MultiRowTabWidget(uint rows, QWidget *parent)
     : QWidget(parent)
@@ -13,10 +15,14 @@ MultiRowTabWidget::MultiRowTabWidget(uint rows, QWidget *parent)
     m_layout->setContentsMargins(0, 0, 0, 0);
     m_layout->setSpacing(0);
 
+    setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Expanding);
+    setMinimumWidth(0);
+
     createRows();
 
-    if (m_maxRows > 0)
+    if (m_maxRows > 0) {
         makeActiveRow(0);
+    }
 }
 
 void MultiRowTabWidget::createRows()
@@ -24,13 +30,14 @@ void MultiRowTabWidget::createRows()
     for (uint i = 0; i < m_maxRows; ++i) {
         RowTab *rowTab = new RowTab(i, this);
 
+        rowTab->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+        rowTab->setMinimumWidth(0);
+
         connect(rowTab, &RowTab::tabBarClicked, this,
-                [this, i](int /*index*/) {
-                    onTabBarClicked(i, true);
-                });
+                [this, i](int /*index*/) { onTabBarClicked(i, true); });
 
         m_rowTabs.insert(i, rowTab);
-        m_layout->addWidget(rowTab);
+        m_layout->addWidget(rowTab, 0, Qt::AlignTop);
     }
 }
 
@@ -40,12 +47,10 @@ int MultiRowTabWidget::addTab(QWidget *widget, const QString &title, uint row)
     if (!rowTab)
         return -1;
 
-    // addRealTab internally ensures the hidden placeholder exists.
     const int index = rowTab->addRealTab(widget, title);
 
-    // First real tab for this row: make it current.
     if (rowTab->realTabCount() == 1) {
-        rowTab->setCurrentIndex(1);   // index 1 is the first real tab
+        rowTab->setCurrentIndex(1);
     }
 
     return index;
@@ -68,29 +73,23 @@ void MultiRowTabWidget::makeActiveRow(uint row)
     if (!target)
         return;
 
-    // Deactivate all other rows AND reset them to their hidden placeholder tab,
-    // so their real content disappears.
     for (auto it = m_rowTabs.constBegin(); it != m_rowTabs.constEnd(); ++it) {
         if (it.key() == row)
             continue;
         RowTab *rt = it.value();
         rt->setActive(false);
-        rt->activatePlaceholder();   // <-- tab 0 (hidden) becomes current
+        rt->activatePlaceholder();
+        m_layout->setStretchFactor(rt, 0);
     }
 
-    // Activate the target row
     target->setActive(true);
 
-    // Move the active row to the bottom of the layout.
     m_layout->removeWidget(target);
-    m_layout->addWidget(target);
+    m_layout->addWidget(target, 0, Qt::AlignTop);
+    m_layout->setStretchFactor(target, 1);
 
-    // If the target row is still showing the placeholder (no real tab yet),
-    // nothing more to do. Otherwise, make sure the clicked tab is current.
-    // (The click handler in QTabWidget will already have set the current index
-    //  to the clicked tab thanks to our eventFilter workaround.)
     if (target->realTabCount() > 0 && target->currentIndex() < 1)
-        target->setCurrentIndex(1);   // fall back to first real tab
+        target->setCurrentIndex(1);
 
     m_activeRow = row;
     m_hasActiveRow = true;
@@ -100,4 +99,20 @@ void MultiRowTabWidget::makeRowInactive()
 {
     if (m_hasActiveRow)
         makeActiveRow(m_activeRow);
+}
+
+void MultiRowTabWidget::resizeEvent(QResizeEvent *event)
+{
+    QWidget::resizeEvent(event);
+    for (RowTab *rt : m_rowTabs) {
+        rt->relayoutTabBar();
+    }
+}
+
+void MultiRowTabWidget::showEvent(QShowEvent *event)
+{
+    QWidget::showEvent(event);
+    for (RowTab *rt : m_rowTabs) {
+        rt->relayoutTabBar();
+    }
 }

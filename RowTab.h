@@ -11,10 +11,11 @@ public:
     explicit RowTab(uint rowNumber, QWidget *parent = nullptr);
 
     uint rowNumber() const { return m_rowNumber; }
-
     bool isActive() const { return m_isActive; }
+
     void setActive(bool active);
     void applyActiveGeometry(bool active);
+    void relayoutTabBar();
 
     int addRealTab(QWidget *widget, const QString &title);
     int realTabCount() const;
@@ -33,6 +34,7 @@ public slots:
 protected:
     bool eventFilter(QObject *obj, QEvent *event) override;
     void showEvent(QShowEvent *event) override;
+    QSize minimumSizeHint() const override;
 
 private slots:
     void onCurrentChanged(int index);
@@ -42,7 +44,7 @@ private slots:
 
 private:
     void ensurePlaceholder();
-    int  tabBarMinHeight() const;   // safe fallback for early calls
+    int  tabBarMinHeight() const;
 
     uint m_rowNumber;
     bool m_isActive;
