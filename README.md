@@ -1,3 +1,4 @@
-Multi Tab Widget that lets you speicy the amount of rows that stack upon each other.
+Multi Tab Widget with auto resize
 
-From there you can add widgets to the different rows that you've specified. 
+![mainwindow size1](/imgs/mrt1.png)
+![mainwindow size2](/imgs/mrt2.png)
