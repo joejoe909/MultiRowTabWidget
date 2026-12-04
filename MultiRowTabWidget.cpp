@@ -4,6 +4,7 @@
 #include <QVBoxLayout>
 #include <QResizeEvent>
 #include <QShowEvent>
+#include <QTimer>
 
 MultiRowTabWidget::MultiRowTabWidget(uint rows, QWidget *parent)
     : QWidget(parent)
@@ -78,14 +79,17 @@ void MultiRowTabWidget::makeActiveRow(uint row)
             continue;
         RowTab *rt = it.value();
         rt->setActive(false);
-        rt->activatePlaceholder();
+
+        // Force the inactive row to hide its content and clear highlights
+        rt->forceStyleUpdate();
+
         m_layout->setStretchFactor(rt, 0);
     }
 
     target->setActive(true);
 
     m_layout->removeWidget(target);
-    m_layout->addWidget(target, 0, Qt::AlignTop);
+    m_layout->addWidget(target);
     m_layout->setStretchFactor(target, 1);
 
     if (target->realTabCount() > 0 && target->currentIndex() < 1)
@@ -112,7 +116,15 @@ void MultiRowTabWidget::resizeEvent(QResizeEvent *event)
 void MultiRowTabWidget::showEvent(QShowEvent *event)
 {
     QWidget::showEvent(event);
-    for (RowTab *rt : m_rowTabs) {
-        rt->relayoutTabBar();
-    }
+    
+    // Re-apply the active row states now that the window is actually shown
+    // and the QSS is fully applied.
+    QTimer::singleShot(0, this, [this]() {
+        if (m_hasActiveRow) {
+            makeActiveRow(m_activeRow);
+        }
+        for (RowTab *rt : m_rowTabs) {
+            rt->relayoutTabBar();
+        }
+    });
 }

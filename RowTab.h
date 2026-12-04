@@ -20,6 +20,7 @@ public:
     int addRealTab(QWidget *widget, const QString &title);
     int realTabCount() const;
     void activatePlaceholder();
+    void forceStyleUpdate();
 
 signals:
     void currentChanged(int index);

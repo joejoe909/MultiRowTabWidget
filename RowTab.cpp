@@ -5,6 +5,7 @@
 #include <QMouseEvent>
 #include <QShowEvent>
 #include <QLayout>
+#include <QStyle>
 
 RowTab::RowTab(uint rowNumber, QWidget *parent)
     : QTabWidget(parent)
@@ -18,6 +19,8 @@ RowTab::RowTab(uint rowNumber, QWidget *parent)
     tabBar()->installEventFilter(this);
 
     ensurePlaceholder();
+
+    setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Expanding);
 
     connect(this, &QTabWidget::currentChanged,      this, &RowTab::onCurrentChanged);
     connect(this, &QTabWidget::tabBarClicked,       this, &RowTab::onTabBarClicked);
@@ -91,11 +94,13 @@ void RowTab::setActive(bool active)
 
 void RowTab::relayoutTabBar()
 {
-    if (tabBar() && tabBar()->layout()) {
-        tabBar()->layout()->invalidate();
+    HiddenFirstTabBar *htb = qobject_cast<HiddenFirstTabBar*>(tabBar());
+    if (htb) {
+        htb->refreshLayout();
+    } else {
+        tabBar()->updateGeometry();
+        tabBar()->update();
     }
-    tabBar()->updateGeometry();
-    tabBar()->update();
 }
 
 void RowTab::showEvent(QShowEvent *event)
@@ -130,6 +135,18 @@ bool RowTab::eventFilter(QObject *obj, QEvent *event)
     }
     return QTabWidget::eventFilter(obj, event);
 }
+
+void RowTab::forceStyleUpdate()
+{
+    if (m_placeholderInstalled) {
+        QTabWidget::setCurrentIndex(0);
+    }
+    // Force a style repolish to clear hover/active states
+    style()->unpolish(this);
+    style()->polish(this);
+    update();
+}
+
 
 void RowTab::onCurrentChanged(int index)      { emit currentChanged(index); }
 void RowTab::onTabBarClicked(int index)       { emit tabBarClicked(index); }

@@ -124,3 +124,18 @@ QScrollBar::sub-line:horizontal {
     width: 0;
     background: none;
 }
+
+/* Force the placeholder tab to be completely invisible and un-highlighted */
+RowTab QTabBar::tab:first {
+    min-width: 0px;
+    max-width: 0px;
+    padding: 0px;
+    margin: 0px;
+    border: 0px;
+    background: transparent;
+}
+
+RowTab QTabBar::tab:first:selected {
+    background: transparent;
+    border: 0px;
+}

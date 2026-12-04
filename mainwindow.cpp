@@ -22,6 +22,7 @@ MainWindow::MainWindow(QWidget *parent)
     for (int i = 0; i < 12; ++i) {
         QLabel *label = new QLabel(QString("Small %1").arg(i + 1));
         label->setAlignment(Qt::AlignCenter);
+        label->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding); // <-- Add this
         multiTab->addTab(label, QString("S%1").arg(i + 1), 0);
     }
 
@@ -29,6 +30,7 @@ MainWindow::MainWindow(QWidget *parent)
     for (int i = 0; i < 8; ++i) {
         QLabel *label = new QLabel(QString("Medium %1").arg(i + 1));
         label->setAlignment(Qt::AlignCenter);
+        label->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding); // <-- Add this
         multiTab->addTab(label, QString("M%1").arg(i + 1), 1);
     }
 
@@ -36,6 +38,7 @@ MainWindow::MainWindow(QWidget *parent)
     for (int i = 0; i < 4; ++i) {
         QLabel *label = new QLabel(QString("Large %1").arg(i + 1));
         label->setAlignment(Qt::AlignCenter);
+        label->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding); // <-- Add this
         multiTab->addTab(label, QString("L%1").arg(i + 1), 2);
     }
 
